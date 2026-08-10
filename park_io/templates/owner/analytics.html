@@ -1,0 +1,700 @@
+{% extends 'owner/base_owner.html' %}
+
+{% block title %}Analytics Command Center | PARK.PARTNER{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Page Header ── */
+    .analytics-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 2.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .page-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.9rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #9d4edf, #00f3ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        line-height: 1.1;
+    }
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        margin-top: 0.4rem;
+    }
+    .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(0,255,136,0.12);
+        border: 1px solid rgba(0,255,136,0.35);
+        border-radius: 50px;
+        padding: 0.45rem 1.1rem;
+        font-size: 0.82rem;
+        color: #00ff88;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    .live-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: #00ff88;
+        animation: livePulse 1.5s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── Section Label ── */
+    .section-label {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(0,243,255,0.15);
+    }
+
+    /* ── KPI Grid ── */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 1.2rem;
+        margin-bottom: 2rem;
+    }
+    .kpi-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        border-radius: 16px;
+        padding: 1.4rem 1.6rem;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 6px 28px rgba(0,0,0,0.4);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.28s ease, box-shadow 0.28s ease;
+        cursor: default;
+    }
+    .kpi-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 50px rgba(0,0,0,0.5);
+    }
+    .kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 3px;
+        background: var(--kpi-color, linear-gradient(90deg, #9d4edf, #00f3ff));
+    }
+    .kpi-card::after {
+        content: '';
+        position: absolute;
+        bottom: -20px; right: -20px;
+        width: 80px; height: 80px;
+        border-radius: 50%;
+        background: var(--kpi-glow, rgba(157,78,223,0.08));
+        filter: blur(12px);
+    }
+    .kpi-icon {
+        width: 44px; height: 44px;
+        border-radius: 11px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+        position: relative; z-index: 1;
+    }
+    .kpi-value {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 2rem;
+        font-weight: 900;
+        color: #fff;
+        line-height: 1;
+        position: relative; z-index: 1;
+    }
+    .kpi-label {
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-top: 0.4rem;
+        position: relative; z-index: 1;
+    }
+    .kpi-sub {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+        position: relative; z-index: 1;
+    }
+
+    .kpi-cyan   { --kpi-color: linear-gradient(90deg,#00f3ff,#0090ff); --kpi-glow: rgba(0,243,255,0.1); }
+    .kpi-green  { --kpi-color: linear-gradient(90deg,#00ff88,#00d67a); --kpi-glow: rgba(0,255,136,0.1); }
+    .kpi-red    { --kpi-color: linear-gradient(90deg,#ff4d6d,#c9184a); --kpi-glow: rgba(255,77,109,0.1); }
+    .kpi-amber  { --kpi-color: linear-gradient(90deg,#ffaa00,#ff8c00); --kpi-glow: rgba(255,170,0,0.1); }
+    .kpi-purple { --kpi-color: linear-gradient(90deg,#9d4edf,#7b2ff7); --kpi-glow: rgba(157,78,223,0.1); }
+    .kpi-rose   { --kpi-color: linear-gradient(90deg,#ff007f,#c9184a); --kpi-glow: rgba(255,0,127,0.1); }
+    .kpi-sky    { --kpi-color: linear-gradient(90deg,#38bdf8,#0284c7); --kpi-glow: rgba(56,189,248,0.1); }
+    .kpi-lime   { --kpi-color: linear-gradient(90deg,#84cc16,#4d7c0f); --kpi-glow: rgba(132,204,22,0.1); }
+
+    .kpi-icon-cyan   { background: rgba(0,243,255,0.12);  color: #00f3ff; }
+    .kpi-icon-green  { background: rgba(0,255,136,0.12);  color: #00ff88; }
+    .kpi-icon-red    { background: rgba(255,77,109,0.12); color: #ff4d6d; }
+    .kpi-icon-amber  { background: rgba(255,170,0,0.12);  color: #ffaa00; }
+    .kpi-icon-purple { background: rgba(157,78,223,0.12); color: #9d4edf; }
+    .kpi-icon-rose   { background: rgba(255,0,127,0.12);  color: #ff007f; }
+    .kpi-icon-sky    { background: rgba(56,189,248,0.12); color: #38bdf8; }
+    .kpi-icon-lime   { background: rgba(132,204,22,0.12); color: #84cc16; }
+
+    /* ── Charts Grid ── */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.8rem;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .chart-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .chart-desc { color: var(--text-muted); font-size: 0.78rem; margin-bottom: 1.5rem; }
+
+    /* ── ML Banner ── */
+    .ml-banner {
+        background: linear-gradient(135deg, rgba(157,78,223,0.18) 0%, rgba(0,243,255,0.1) 100%);
+        border: 1px solid rgba(157,78,223,0.4);
+        border-radius: 18px;
+        padding: 1.6rem 2rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .ml-icon-wrap {
+        width: 56px; height: 56px;
+        border-radius: 14px;
+        background: rgba(157,78,223,0.2);
+        border: 1px solid rgba(157,78,223,0.5);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.6rem; color: #c084fc; flex-shrink: 0;
+    }
+    .ml-info { flex: 1; min-width: 180px; }
+    .ml-info h4 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.9rem; font-weight: 700; color: #c084fc;
+        letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.25rem;
+    }
+    .ml-info p { color: var(--text-muted); font-size: 0.84rem; }
+    .ml-stats { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .ml-stat { text-align: center; }
+    .ml-stat-value {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.6rem; font-weight: 900; color: #c084fc; display: block;
+    }
+    .ml-stat-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+    /* ── Occupancy Bars ── */
+    .occupancy-bar-wrap { margin: 1.5rem 0 0.5rem; }
+    .occ-bar-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+    .occ-bar-track { height: 12px; background: rgba(255,255,255,0.07); border-radius: 8px; overflow: hidden; }
+    .occ-bar-fill { height: 100%; border-radius: 8px; transition: width 1.2s cubic-bezier(0.25,0.8,0.25,1); }
+    .occ-fill-real { background: linear-gradient(90deg,#ff4d6d,#ffaa00); }
+    .occ-fill-pred { background: linear-gradient(90deg,#9d4edf,#c084fc); }
+    .occ-legend { display: flex; gap: 1.5rem; margin-top: 0.8rem; flex-wrap: wrap; }
+    .occ-legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--text-muted); }
+    .occ-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    /* ── Donut Legend ── */
+    .donut-legend { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1rem; }
+    .donut-legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; }
+    .donut-legend-left { display: flex; align-items: center; gap: 0.5rem; }
+    .donut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .donut-legend-label { color: var(--text-muted); }
+    .donut-legend-val { font-family: 'Orbitron',sans-serif; font-size: 0.82rem; color: #fff; font-weight: 600; }
+
+    /* ── Areas Table ── */
+    .area-table-wrap { overflow-x: auto; }
+    .area-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .area-table th {
+        padding: 0.7rem 1rem; text-align: left;
+        font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700;
+        letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted);
+        border-bottom: 1px solid rgba(0,243,255,0.12);
+    }
+    .area-table td {
+        padding: 0.85rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.04);
+        color: var(--text-main); vertical-align: middle;
+    }
+    .area-table tr:last-child td { border-bottom: none; }
+    .area-table tr:hover td { background: rgba(255,255,255,0.02); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="analytics-header">
+    <div>
+        <div class="page-title"><i class="fa-solid fa-chart-mixed"></i> Analytics</div>
+        <div class="page-subtitle">Real-time intelligence &amp; ML-powered predictions for your parking operations</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap;">
+        <div class="live-badge"><span class="live-dot"></span> LIVE DATA</div>
+        <div style="background:rgba(157,78,223,0.15); border:1px solid rgba(157,78,223,0.35); border-radius:50px; padding:0.45rem 1.1rem; font-size:0.8rem; color:#c084fc; font-weight:600;">
+            <i class="fa-solid fa-brain"></i>&nbsp; ML Active
+        </div>
+    </div>
+</div>
+
+
+<!-- SLOT STATUS KPIs -->
+<div class="section-label"><i class="fa-solid fa-circle-nodes"></i> Slot Status Overview</div>
+<div class="kpi-grid">
+
+    <div class="kpi-card kpi-cyan">
+        <div class="kpi-icon kpi-icon-cyan"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="kpi-value">{{ total_slots }}</div>
+        <div class="kpi-label">Total Slots</div>
+        <div class="kpi-sub">Across all your areas</div>
+    </div>
+
+    <div class="kpi-card kpi-green">
+        <div class="kpi-icon kpi-icon-green"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="kpi-value" style="color:#00ff88;">{{ current_available }}</div>
+        <div class="kpi-label">Available</div>
+        <div class="kpi-sub">Ready to park</div>
+    </div>
+
+    <div class="kpi-card kpi-red">
+        <div class="kpi-icon kpi-icon-red"><i class="fa-solid fa-car"></i></div>
+        <div class="kpi-value" style="color:#ff4d6d;">{{ current_occupied }}</div>
+        <div class="kpi-label">Occupied</div>
+        <div class="kpi-sub">Currently in use</div>
+    </div>
+
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-icon kpi-icon-amber"><i class="fa-solid fa-clock"></i></div>
+        <div class="kpi-value" style="color:#ffaa00;">{{ current_reserved }}</div>
+        <div class="kpi-label">Reserved</div>
+        <div class="kpi-sub">Booked ahead</div>
+    </div>
+
+    <div class="kpi-card kpi-rose">
+        <div class="kpi-icon kpi-icon-rose"><i class="fa-solid fa-wrench"></i></div>
+        <div class="kpi-value" style="color:#ff007f;">{{ current_maintenance }}</div>
+        <div class="kpi-label">Maintenance</div>
+        <div class="kpi-sub">Out of service</div>
+    </div>
+
+    <div class="kpi-card kpi-purple">
+        <div class="kpi-icon kpi-icon-purple"><i class="fa-solid fa-gauge-high"></i></div>
+        <div class="kpi-value" style="color:#c084fc;">{{ occupancy_percentage }}%</div>
+        <div class="kpi-label">Occupancy Rate</div>
+        <div class="kpi-sub">Current live rate</div>
+    </div>
+
+</div>
+
+
+<!-- RECORDS & REVENUE KPIs -->
+<div class="section-label"><i class="fa-solid fa-receipt"></i> Records &amp; Revenue</div>
+<div class="kpi-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom:2.5rem;">
+
+    <div class="kpi-card kpi-sky">
+        <div class="kpi-icon kpi-icon-sky"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div class="kpi-value" style="color:#38bdf8;">{{ total_records }}</div>
+        <div class="kpi-label">Total Sessions</div>
+        <div class="kpi-sub">All-time parking sessions</div>
+    </div>
+
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-icon kpi-icon-amber"><i class="fa-solid fa-car-side"></i></div>
+        <div class="kpi-value" style="color:#ffaa00;">{{ active_records }}</div>
+        <div class="kpi-label">Active Sessions</div>
+        <div class="kpi-sub">Cars parked right now</div>
+    </div>
+
+    <div class="kpi-card kpi-green">
+        <div class="kpi-icon kpi-icon-green"><i class="fa-solid fa-flag-checkered"></i></div>
+        <div class="kpi-value" style="color:#00ff88;">{{ completed_records }}</div>
+        <div class="kpi-label">Completed Sessions</div>
+        <div class="kpi-sub">Successfully finished</div>
+    </div>
+
+    <div class="kpi-card kpi-lime">
+        <div class="kpi-icon kpi-icon-lime"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div class="kpi-value" style="color:#84cc16; font-size:1.7rem;">${{ total_revenue }}</div>
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-sub">From completed sessions</div>
+    </div>
+
+</div>
+
+
+<!-- ML PREDICTION BANNER -->
+<div class="section-label"><i class="fa-solid fa-brain"></i> ML-Powered Prediction</div>
+<div class="ml-banner">
+    <div class="ml-icon-wrap"><i class="fa-solid fa-microchip"></i></div>
+    <div class="ml-info">
+        <h4><i class="fa-solid fa-robot"></i>&nbsp; AI Forecast</h4>
+        <p>
+            Predicted occupancy for
+            <strong style="color:#c084fc;">{{ current_hour }}:00</strong> on
+            <strong style="color:#c084fc;">
+                {% if current_day == 0 %}Monday
+                {% elif current_day == 1 %}Tuesday
+                {% elif current_day == 2 %}Wednesday
+                {% elif current_day == 3 %}Thursday
+                {% elif current_day == 4 %}Friday
+                {% elif current_day == 5 %}Saturday
+                {% else %}Sunday{% endif %}
+            </strong>
+            based on historical patterns.
+        </p>
+    </div>
+    <div class="ml-stats">
+        <div class="ml-stat">
+            <span class="ml-stat-value">{{ predicted_occupancy }}</span>
+            <span class="ml-stat-label">Pred. Occupied</span>
+        </div>
+        <div class="ml-stat">
+            <span class="ml-stat-value">{{ predicted_available }}</span>
+            <span class="ml-stat-label">Pred. Available</span>
+        </div>
+        <div class="ml-stat">
+            <span class="ml-stat-value">{{ predicted_occupancy_percentage }}%</span>
+            <span class="ml-stat-label">Pred. Rate</span>
+        </div>
+    </div>
+</div>
+
+
+<!-- CHARTS ROW 1 -->
+<div class="section-label"><i class="fa-solid fa-chart-column"></i> Visual Analytics</div>
+<div class="charts-grid">
+
+    <!-- Slot Distribution Donut -->
+    <div class="chart-card">
+        <div class="chart-title"><i class="fa-solid fa-chart-pie" style="color:#9d4edf;"></i> Slot Distribution</div>
+        <div class="chart-desc">Current breakdown of all parking slots by status</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:2rem; flex-wrap:wrap;">
+            <canvas id="donutChart" width="180" height="180" style="max-width:180px; flex-shrink:0;"></canvas>
+            <div class="donut-legend">
+                <div class="donut-legend-row">
+                    <div class="donut-legend-left"><div class="donut-dot" style="background:#00ff88;"></div><span class="donut-legend-label">Available</span></div>
+                    <span class="donut-legend-val">{{ current_available }}</span>
+                </div>
+                <div class="donut-legend-row">
+                    <div class="donut-legend-left"><div class="donut-dot" style="background:#ff4d6d;"></div><span class="donut-legend-label">Occupied</span></div>
+                    <span class="donut-legend-val">{{ current_occupied }}</span>
+                </div>
+                <div class="donut-legend-row">
+                    <div class="donut-legend-left"><div class="donut-dot" style="background:#ffaa00;"></div><span class="donut-legend-label">Reserved</span></div>
+                    <span class="donut-legend-val">{{ current_reserved }}</span>
+                </div>
+                <div class="donut-legend-row">
+                    <div class="donut-legend-left"><div class="donut-dot" style="background:#ff007f;"></div><span class="donut-legend-label">Maintenance</span></div>
+                    <span class="donut-legend-val">{{ current_maintenance }}</span>
+                </div>
+                <div class="donut-legend-row" style="margin-top:0.4rem; padding-top:0.7rem; border-top:1px solid rgba(255,255,255,0.07);">
+                    <div class="donut-legend-left"><div class="donut-dot" style="background:#9d4edf;"></div><span class="donut-legend-label" style="color:#c084fc; font-weight:600;">Total</span></div>
+                    <span class="donut-legend-val" style="color:#c084fc;">{{ total_slots }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current vs Predicted Bar -->
+    <div class="chart-card">
+        <div class="chart-title"><i class="fa-solid fa-chart-bar" style="color:#00f3ff;"></i> Current vs Predicted</div>
+        <div class="chart-desc">Real occupancy compared to ML model forecast</div>
+        <canvas id="compareBarChart" height="200"></canvas>
+    </div>
+
+</div>
+
+
+<!-- CHARTS ROW 2 -->
+<div class="charts-grid">
+
+    <!-- Occupancy Rate Progress Bars -->
+    <div class="chart-card">
+        <div class="chart-title"><i class="fa-solid fa-gauge" style="color:#ffaa00;"></i> Occupancy Rate</div>
+        <div class="chart-desc">Live occupancy percentage vs ML-predicted rate</div>
+
+        <div class="occupancy-bar-wrap">
+            <div class="occ-bar-labels">
+                <span>Current Occupancy</span>
+                <span style="color:#ff4d6d; font-weight:700;">{{ occupancy_percentage }}%</span>
+            </div>
+            <div class="occ-bar-track">
+                <div class="occ-bar-fill occ-fill-real" id="realBar" style="width:0%;"></div>
+            </div>
+        </div>
+
+        <div class="occupancy-bar-wrap">
+            <div class="occ-bar-labels">
+                <span>ML Prediction</span>
+                <span style="color:#c084fc; font-weight:700;">{{ predicted_occupancy_percentage }}%</span>
+            </div>
+            <div class="occ-bar-track">
+                <div class="occ-bar-fill occ-fill-pred" id="predBar" style="width:0%;"></div>
+            </div>
+        </div>
+
+        <div class="occ-legend">
+            <div class="occ-legend-item">
+                <div class="occ-dot" style="background:linear-gradient(90deg,#ff4d6d,#ffaa00);"></div>
+                <span>Current occupancy rate</span>
+            </div>
+            <div class="occ-legend-item">
+                <div class="occ-dot" style="background:linear-gradient(90deg,#9d4edf,#c084fc);"></div>
+                <span>ML predicted rate</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Records Donut -->
+    <div class="chart-card">
+        <div class="chart-title"><i class="fa-solid fa-circle-half-stroke" style="color:#38bdf8;"></i> Session Breakdown</div>
+        <div class="chart-desc">Parking sessions broken down by completion status</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:2rem; flex-wrap:wrap;">
+            <canvas id="sessionDonut" width="180" height="180" style="max-width:180px; flex-shrink:0;"></canvas>
+            <div class="donut-legend">
+                <div class="donut-legend-row">
+                    <div class="donut-legend-left"><div class="donut-dot" style="background:#00ff88;"></div><span class="donut-legend-label">Completed</span></div>
+                    <span class="donut-legend-val">{{ completed_records }}</span>
+                </div>
+                <div class="donut-legend-row">
+                    <div class="donut-legend-left"><div class="donut-dot" style="background:#ffaa00;"></div><span class="donut-legend-label">Active</span></div>
+                    <span class="donut-legend-val">{{ active_records }}</span>
+                </div>
+                <div class="donut-legend-row" style="margin-top:0.4rem; padding-top:0.7rem; border-top:1px solid rgba(255,255,255,0.07);">
+                    <div class="donut-legend-left"><div class="donut-dot" style="background:#38bdf8;"></div><span class="donut-legend-label" style="color:#38bdf8; font-weight:600;">Total</span></div>
+                    <span class="donut-legend-val" style="color:#38bdf8;">{{ total_records }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- PARKING AREAS TABLE -->
+<div class="section-label"><i class="fa-solid fa-map-location-dot"></i> Your Parking Areas</div>
+<div class="chart-card" style="margin-bottom:2rem;">
+    {% if parking_areas %}
+    <div class="area-table-wrap">
+        <table class="area-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Area Name</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for area in parking_areas %}
+                <tr>
+                    <td style="font-family:'Orbitron',sans-serif; color:var(--neon-cyan); font-size:0.8rem;">#{{ area.id }}</td>
+                    <td style="font-weight:600; color:#fff;">
+                        <i class="fa-solid fa-location-dot" style="color:#9d4edf; margin-right:0.4rem;"></i>
+                        {{ area.area_name }}
+                    </td>
+                    <td style="color:var(--text-muted); font-size:0.85rem;">{{ area.address }}</td>
+                    <td>
+                        {% if area.status == "active" %}
+                        <span style="background:rgba(0,255,136,0.12); border:1px solid rgba(0,255,136,0.3); color:#00ff88; border-radius:50px; padding:0.25rem 0.75rem; font-size:0.76rem; font-weight:600;">
+                            <i class="fa-solid fa-circle" style="font-size:0.45rem; vertical-align:middle;"></i> Active
+                        </span>
+                        {% else %}
+                        <span style="background:rgba(255,77,109,0.12); border:1px solid rgba(255,77,109,0.3); color:#ff4d6d; border-radius:50px; padding:0.25rem 0.75rem; font-size:0.76rem; font-weight:600;">
+                            <i class="fa-solid fa-circle" style="font-size:0.45rem; vertical-align:middle;"></i> Inactive
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:3rem; color:var(--text-muted);">
+        <i class="fa-solid fa-map-location-dot" style="font-size:2.5rem; opacity:0.25; margin-bottom:1rem; display:block;"></i>
+        No parking areas registered yet.
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const available   = {{ current_available }};
+    const occupied    = {{ current_occupied }};
+    const reserved    = {{ current_reserved }};
+    const maintenance = {{ current_maintenance }};
+    const totalSlots  = {{ total_slots }};
+
+    const predOccupied  = {{ predicted_occupancy }};
+    const predAvailable = {{ predicted_available }};
+
+    const completed = {{ completed_records }};
+    const active    = {{ active_records }};
+    const totalRec  = {{ total_records }};
+
+    const occPct  = {{ occupancy_percentage }};
+    const predPct = {{ predicted_occupancy_percentage }};
+
+    Chart.defaults.color = '#8b949e';
+    Chart.defaults.font.family = "'Outfit', sans-serif";
+
+    // 1. Slot Status Donut
+    new Chart(document.getElementById('donutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Available', 'Occupied', 'Reserved', 'Maintenance'],
+            datasets: [{
+                data: [available||0, occupied||0, reserved||0, maintenance||0],
+                backgroundColor: ['rgba(0,255,136,0.85)','rgba(255,77,109,0.85)','rgba(255,170,0,0.85)','rgba(255,0,127,0.85)'],
+                borderColor: ['#00ff88','#ff4d6d','#ffaa00','#ff007f'],
+                borderWidth: 2,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            cutout: '68%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(13,22,41,0.95)',
+                    borderColor: 'rgba(0,243,255,0.3)',
+                    borderWidth: 1, padding: 12,
+                    callbacks: {
+                        label: function(ctx) {
+                            const pct = totalSlots > 0 ? ((ctx.parsed/totalSlots)*100).toFixed(1) : 0;
+                            return '  ' + ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+                        }
+                    }
+                }
+            },
+            animation: { animateRotate: true, duration: 1000 }
+        }
+    });
+
+    // 2. Current vs Predicted Bar
+    new Chart(document.getElementById('compareBarChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Occupied', 'Available'],
+            datasets: [
+                {
+                    label: 'Current (Real)',
+                    data: [occupied, available],
+                    backgroundColor: ['rgba(255,77,109,0.75)','rgba(0,255,136,0.75)'],
+                    borderColor: ['#ff4d6d','#00ff88'],
+                    borderWidth: 1.5, borderRadius: 8, borderSkipped: false
+                },
+                {
+                    label: 'ML Predicted',
+                    data: [predOccupied, predAvailable],
+                    backgroundColor: ['rgba(157,78,223,0.65)','rgba(0,243,255,0.5)'],
+                    borderColor: ['#9d4edf','#00f3ff'],
+                    borderWidth: 1.5, borderRadius: 8, borderSkipped: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#8b949e' } },
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8b949e', stepSize: 1 } }
+            },
+            plugins: {
+                legend: { labels: { color: '#8b949e', boxWidth: 12, boxHeight: 12, padding: 16 } },
+                tooltip: { backgroundColor: 'rgba(13,22,41,0.95)', borderColor: 'rgba(0,243,255,0.3)', borderWidth: 1, padding: 12 }
+            },
+            animation: { duration: 900 }
+        }
+    });
+
+    // 3. Animated occupancy progress bars
+    setTimeout(function() {
+        document.getElementById('realBar').style.width = occPct + '%';
+        document.getElementById('predBar').style.width = predPct + '%';
+    }, 350);
+
+    // 4. Session Records Donut
+    new Chart(document.getElementById('sessionDonut'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'Active'],
+            datasets: [{
+                data: [completed||0, active||0],
+                backgroundColor: ['rgba(0,255,136,0.85)','rgba(255,170,0,0.85)'],
+                borderColor: ['#00ff88','#ffaa00'],
+                borderWidth: 2, hoverOffset: 8
+            }]
+        },
+        options: {
+            cutout: '68%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(13,22,41,0.95)',
+                    borderColor: 'rgba(0,243,255,0.3)',
+                    borderWidth: 1, padding: 12,
+                    callbacks: {
+                        label: function(ctx) {
+                            const pct = totalRec > 0 ? ((ctx.parsed/totalRec)*100).toFixed(1) : 0;
+                            return '  ' + ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+                        }
+                    }
+                }
+            },
+            animation: { animateRotate: true, duration: 1000 }
+        }
+    });
+
+});
+</script>
+{% endblock %}

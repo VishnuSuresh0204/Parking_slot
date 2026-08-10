@@ -1,0 +1,50 @@
+{% extends 'owner/base_owner.html' %}
+
+{% block title %}Add Parking Area | PARK.IO Partner{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="cyber-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(157, 78, 223, 0.15); border: 1px solid var(--neon-purple); display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--neon-purple); margin-bottom: 1rem;">
+                <i class="fa-solid fa-square-parking"></i>
+            </div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem; margin-bottom: 0.3rem;">Register Parking Location</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Add a new parking garage or lot to your partner account</p>
+        </div>
+
+        <form action="{% url 'add_parking_area' %}" method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Parking Facility Name *</label>
+                <input type="text" name="area_name" required placeholder="e.g. Cyber City Multi-Level Parking" class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Facility Address *</label>
+                <textarea name="address" rows="3" required placeholder="Full physical location address" class="form-textarea"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description & Entry Instructions</label>
+                <textarea name="description" rows="3" placeholder="e.g. Basement Level 2, EV Chargers available on North Gate" class="form-textarea"></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;" class="form-group">
+                <div>
+                    <label class="form-label">Latitude (GPS Optional)</label>
+                    <input type="text" name="latitude" placeholder="e.g. 12.9716" class="form-input">
+                </div>
+                <div>
+                    <label class="form-label">Longitude (GPS Optional)</label>
+                    <input type="text" name="longitude" placeholder="e.g. 77.5946" class="form-input">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-action-primary" style="width: 100%; justify-content: center; padding: 0.85rem; margin-top: 1rem;">
+                <i class="fa-solid fa-plus-circle"></i> Create Parking Area
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

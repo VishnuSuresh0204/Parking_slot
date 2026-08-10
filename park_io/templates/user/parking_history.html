@@ -1,0 +1,75 @@
+{% extends 'user/base_user.html' %}
+
+{% block title %}Parking History & Exit | PARK.IO Driver{% endblock %}
+
+{% block content %}
+<div class="cyber-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;">
+                <i class="fa-solid fa-clock-rotate-left" style="color: var(--neon-cyan);"></i> Parking Sessions & Billing Logs
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Record facility exit and view automated duration and fee calculations</p>
+        </div>
+        <span class="badge badge-info"><i class="fa-solid fa-receipt"></i> {{ records|length }} Records</span>
+    </div>
+
+    <div class="cyber-table-container">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>Record ID</th>
+                    <th>Facility & Slot</th>
+                    <th>Vehicle</th>
+                    <th>Entry Timestamp</th>
+                    <th>Exit Timestamp</th>
+                    <th>Duration (Mins)</th>
+                    <th>Fee ($)</th>
+                    <th>Session Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan);">#REC-{{ r.id }}</td>
+                    <td>
+                        <strong style="color: #fff;">{{ r.booking.parking_slot.parking_area.area_name }}</strong>
+                        <span style="color: var(--neon-cyan); font-family: 'Orbitron', sans-serif;">[Slot {{ r.booking.parking_slot.slot_number }}]</span>
+                    </td>
+                    <td><span class="badge badge-purple">{{ r.booking.vehicle.vehicle_number }}</span></td>
+                    <td>{{ r.entry_time|date:"M d, Y H:i" }}</td>
+                    <td>{{ r.exit_time|date:"M d, Y H:i"|default:"Active Parking" }}</td>
+                    <td style="font-family: 'Orbitron', sans-serif;">{{ r.duration_minutes|default:"--" }} mins</td>
+                    <td style="font-family: 'Orbitron', sans-serif; color: var(--neon-emerald); font-weight: 700;">${{ r.parking_fee }}</td>
+                    <td>
+                        {% if r.status == 'active' %}
+                        <span class="badge badge-warning"><i class="fa-solid fa-car"></i> Currently Parked</span>
+                        {% else %}
+                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> Session Completed</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if r.status == 'active' or not r.exit_time %}
+                        <form action="{% url 'parking_exit' %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="record_id" value="{{ r.id }}">
+                            <button type="submit" class="btn-logout" style="background: rgba(0, 255, 136, 0.15); color: #88ffc7; border-color: var(--neon-emerald); padding: 0.35rem 0.8rem; font-size: 0.8rem;">
+                                <i class="fa-solid fa-right-from-bracket"></i> Record Exit & Pay
+                            </button>
+                        </form>
+                        {% else %}
+                        <span style="color: var(--text-muted); font-size: 0.85rem;"><i class="fa-solid fa-lock"></i> Closed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 2rem;">No parking entry/exit records logged yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

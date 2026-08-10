@@ -1,0 +1,54 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Parking Areas Overview | PARK.IO Admin{% endblock %}
+
+{% block content %}
+<div class="cyber-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;"><i class="fa-solid fa-layer-group" style="color: var(--neon-emerald);"></i> Platform Parking Locations</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Overview of registered parking facilities and slot capacity</p>
+        </div>
+        <span class="badge badge-success"><i class="fa-solid fa-square-parking"></i> {{ areas|length }} Locations</span>
+    </div>
+
+    <div class="cyber-table-container">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Area Name</th>
+                    <th>Facility Owner</th>
+                    <th>Address</th>
+                    <th>Slots Count</th>
+                    <th>Status</th>
+                    <th>Created On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for area in areas %}
+                <tr>
+                    <td style="font-family: 'Orbitron', sans-serif; color: var(--neon-emerald);">#{{ area.id }}</td>
+                    <td style="font-weight: 600; color: #fff;">{{ area.area_name }}</td>
+                    <td>{{ area.owner.name }}</td>
+                    <td>{{ area.address }}</td>
+                    <td><span class="badge badge-info"><i class="fa-solid fa-list-ol"></i> {{ area.slot_count }} Slots</span></td>
+                    <td>
+                        {% if area.status == 'active' %}
+                        <span class="badge badge-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-warning">{{ area.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--text-muted); font-size: 0.85rem;">{{ area.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No parking locations created yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

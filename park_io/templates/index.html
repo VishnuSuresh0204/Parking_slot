@@ -1,0 +1,64 @@
+{% extends 'base_public.html' %}
+
+{% block title %}PARK.IO | Autonomous Smart Parking Infrastructure{% endblock %}
+
+{% block content %}
+<div style="padding: 3rem 0; text-align: center;">
+    <!-- Hero Header -->
+    <div style="max-width: 900px; margin: 0 auto 4rem auto;">
+        <span style="background: rgba(0, 243, 255, 0.15); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 0.4rem 1.2rem; border-radius: 20px; font-size: 0.85rem; font-family: 'Orbitron', sans-serif; letter-spacing: 1.5px; display: inline-block; margin-bottom: 1.5rem;">
+            <i class="fa-solid fa-bolt"></i> AUTONOMOUS IoT PARKING NETWORK
+        </span>
+        <h1 style="font-family: 'Orbitron', sans-serif; font-size: 3.5rem; font-weight: 900; line-height: 1.15; margin-bottom: 1.5rem; background: linear-gradient(135deg, #ffffff 30%, var(--neon-cyan) 70%, var(--neon-purple) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Next-Gen Parking. Zero Friction.
+        </h1>
+        <p style="font-size: 1.2rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 2.5rem;">
+            Experience real-time AI-powered slot booking, live sensor tracking, seamless vehicle entry, and automated billing built for modern smart cities.
+        </p>
+        <div style="display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap;">
+            <a href="{% url 'login' %}" class="btn-cyber-primary" style="font-size: 1.1rem; padding: 0.85rem 2rem;">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In to Reserve
+            </a>
+            <a href="{% url 'register_user' %}" class="btn-cyber-outline" style="font-size: 1.1rem; padding: 0.85rem 2rem;">
+                <i class="fa-solid fa-user-plus"></i> Join as Driver
+            </a>
+            <a href="{% url 'register_slot_owner' %}" class="btn-cyber-outline" style="border-color: var(--neon-purple); color: var(--neon-purple); font-size: 1.1rem; padding: 0.85rem 2rem;">
+                <i class="fa-solid fa-building-circle-check"></i> List Your Facility
+            </a>
+        </div>
+    </div>
+
+    <!-- Feature Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 3rem;">
+        <div class="cyber-card" style="text-align: left;">
+            <div style="width: 55px; height: 55px; border-radius: 12px; background: rgba(0, 243, 255, 0.15); border: 1px solid var(--neon-cyan); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--neon-cyan); margin-bottom: 1.2rem;">
+                <i class="fa-solid fa-wifi"></i>
+            </div>
+            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1.25rem; margin-bottom: 0.75rem; color: #fff;">IoT Sensor Integration</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                Real-time ultrasonic & optical sensor telemetry updating parking space availability instant by instant.
+            </p>
+        </div>
+
+        <div class="cyber-card" style="text-align: left;">
+            <div style="width: 55px; height: 55px; border-radius: 12px; background: rgba(157, 78, 223, 0.15); border: 1px solid var(--neon-purple); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--neon-purple); margin-bottom: 1.2rem;">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1.25rem; margin-bottom: 0.75rem; color: #fff;">Automated Billing</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                Entry and exit timestamps automatically calculate duration down to the minute with accurate hourly pricing.
+            </p>
+        </div>
+
+        <div class="cyber-card" style="text-align: left;">
+            <div style="width: 55px; height: 55px; border-radius: 12px; background: rgba(0, 255, 136, 0.15); border: 1px solid var(--neon-emerald); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--neon-emerald); margin-bottom: 1.2rem;">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1.25rem; margin-bottom: 0.75rem; color: #fff;">Owner Analytics</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                Facility owners gain predictive occupancy insights, revenue tracking, and custom slot status controls.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'owner/base_owner.html' %}
+
+{% block title %}Slot Owner Dashboard | PARK.IO{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="font-family: 'Orbitron', sans-serif; font-size: 2rem; color: #fff; margin-bottom: 0.4rem;">
+        Facility Control, <span style="color: var(--neon-purple);">{{ owner.name }}</span>
+    </h1>
+    <p style="color: var(--text-muted);">Real-time slot occupancy overview and active reservation monitoring</p>
+</div>
+
+<!-- Metrics Overview -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+    <div class="cyber-card" style="padding: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+            <span style="color: var(--text-muted); font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">TOTAL SLOTS</span>
+            <i class="fa-solid fa-square-parking" style="color: var(--neon-purple); font-size: 1.4rem;"></i>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; color: #fff;">{{ total_slots }}</div>
+    </div>
+
+    <div class="cyber-card" style="padding: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+            <span style="color: var(--text-muted); font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">AVAILABLE</span>
+            <i class="fa-solid fa-square-check" style="color: var(--neon-emerald); font-size: 1.4rem;"></i>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--neon-emerald);">{{ available_slots }}</div>
+    </div>
+
+    <div class="cyber-card" style="padding: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+            <span style="color: var(--text-muted); font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">OCCUPIED</span>
+            <i class="fa-solid fa-car" style="color: var(--neon-rose); font-size: 1.4rem;"></i>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--neon-rose);">{{ occupied_slots }}</div>
+    </div>
+
+    <div class="cyber-card" style="padding: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+            <span style="color: var(--text-muted); font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">RESERVED</span>
+            <i class="fa-solid fa-bookmark" style="color: var(--neon-amber); font-size: 1.4rem;"></i>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--neon-amber);">{{ reserved_slots }}</div>
+    </div>
+</div>
+
+<!-- Quick Action Banner -->
+<div class="cyber-card" style="margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h3 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.3rem; margin-bottom: 0.3rem;">Manage Facility Locations</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Configure parking slots, hourly pricing, and IoT sensor IDs</p>
+    </div>
+    <div style="display: flex; gap: 0.8rem;">
+        <a href="{% url 'add_parking_area' %}" class="btn-action-primary"><i class="fa-solid fa-plus"></i> Add New Area</a>
+        <a href="{% url 'manage_parking_areas' %}" class="nav-link" style="border: 1px solid var(--neon-purple); color: var(--neon-purple);"><i class="fa-solid fa-layer-group"></i> View Areas</a>
+    </div>
+</div>
+
+<!-- Recent Bookings Feed -->
+<div class="cyber-card">
+    <h3 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.2rem; margin-bottom: 1rem;">
+        <i class="fa-solid fa-receipt" style="color: var(--neon-purple);"></i> Live Customer Reservation Stream
+    </h3>
+    <div class="cyber-table-container">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>Driver</th>
+                    <th>Vehicle Plate</th>
+                    <th>Slot #</th>
+                    <th>Booking Date & Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td style="font-weight: 600; color: #fff;">{{ b.user.name }}</td>
+                    <td><span class="badge badge-info">{{ b.vehicle.vehicle_number }}</span></td>
+                    <td><span class="badge badge-purple">Slot {{ b.parking_slot.slot_number }}</span></td>
+                    <td>{{ b.booking_date }} at {{ b.start_time }}</td>
+                    <td>
+                        {% if b.booking_status == 'booked' %}
+                        <span class="badge badge-warning">Reserved</span>
+                        {% elif b.booking_status == 'active' %}
+                        <span class="badge badge-danger">Occupied</span>
+                        {% else %}
+                        <span class="badge badge-success">{{ b.booking_status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No customer bookings recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

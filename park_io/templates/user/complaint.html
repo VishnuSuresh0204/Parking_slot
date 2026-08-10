@@ -1,0 +1,44 @@
+{% extends 'user/base_user.html' %}
+
+{% block title %}Submit Support Complaint | PARK.IO Driver{% endblock %}
+
+{% block content %}
+<div style="max-width: 550px; margin: 0 auto;">
+    <div class="cyber-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 0, 127, 0.15); border: 1px solid var(--neon-rose); display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--neon-rose); margin-bottom: 1rem;">
+                <i class="fa-solid fa-headset"></i>
+            </div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem; margin-bottom: 0.3rem;">Submit Support Ticket</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Report issues, billing discrepancies, or facility concerns to system admins</p>
+        </div>
+
+        <form action="{% url 'submit_complaint' %}" method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Related Parking Area (Optional)</label>
+                <select name="parking_area" class="form-select">
+                    <option value="">-- General Concern / Platform Issue --</option>
+                    {% for area in areas %}
+                    <option value="{{ area.id }}">{{ area.area_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Issue Subject *</label>
+                <input type="text" name="subject" class="form-input" required placeholder="e.g. Sensor mismatch at Slot 12">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Detailed Message *</label>
+                <textarea name="message" rows="4" class="form-textarea" required placeholder="Describe the issue in detail..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-logout" style="width: 100%; justify-content: center; padding: 0.85rem; margin-top: 1rem; background: linear-gradient(135deg, var(--neon-rose), var(--neon-purple)); color: #fff; border: none; font-size: 1rem;">
+                <i class="fa-solid fa-paper-plane"></i> Submit Ticket to Admin
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

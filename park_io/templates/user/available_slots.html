@@ -1,0 +1,59 @@
+{% extends 'user/base_user.html' %}
+
+{% block title %}Find & Book Parking Slots | PARK.IO Driver{% endblock %}
+
+{% block content %}
+<div class="cyber-card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;">
+                <i class="fa-solid fa-magnifying-glass-location" style="color: var(--neon-cyan);"></i> Live Parking Slot Grid
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Real-time IoT availability across active smart parking locations</p>
+        </div>
+        <span class="badge badge-success"><i class="fa-solid fa-square-check"></i> {{ slots|length }} Slots Currently Available</span>
+    </div>
+</div>
+
+{% for area in areas %}
+<div class="cyber-card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.2rem; border-bottom: 1px solid rgba(0, 243, 255, 0.2); padding-bottom: 1rem;">
+        <div>
+            <h3 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.4rem;">
+                <i class="fa-solid fa-building" style="color: var(--neon-cyan);"></i> {{ area.area_name }}
+            </h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem;"><i class="fa-solid fa-location-dot"></i> {{ area.address }}</p>
+        </div>
+        <a href="{% url 'submit_feedback' %}?area_id={{ area.id }}" style="color: var(--neon-amber); text-decoration: none; font-size: 0.85rem; font-weight: 600;">
+            <i class="fa-solid fa-star"></i> Leave Feedback
+        </a>
+    </div>
+
+    <!-- Slots Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+        {% for slot in slots %}
+        {% if slot.parking_area.id == area.id %}
+        <div style="background: rgba(0, 255, 136, 0.06); border: 1px solid var(--neon-emerald); border-radius: 12px; padding: 1.2rem; text-align: center; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <span class="badge badge-success" style="margin-bottom: 0.6rem;"><i class="fa-solid fa-circle"></i> AVAILABLE</span>
+                <h4 style="font-family: 'Orbitron', sans-serif; font-size: 1.4rem; color: #fff; margin-bottom: 0.3rem;">Slot {{ slot.slot_number }}</h4>
+                <p style="color: var(--neon-cyan); font-weight: 600; font-size: 0.9rem; margin-bottom: 0.2rem;">${{ slot.price_per_hour }}/hr</p>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">{{ slot.slot_type }}</span>
+            </div>
+
+            <a href="{% url 'book_slot' %}?slot_id={{ slot.id }}" class="btn-action-primary" style="margin-top: 1rem; justify-content: center; font-size: 0.85rem; padding: 0.5rem;">
+                <i class="fa-solid fa-bookmark"></i> Book This Slot
+            </a>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% empty %}
+<div class="cyber-card" style="text-align: center; padding: 3rem;">
+    <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: var(--neon-amber); margin-bottom: 1rem;"></i>
+    <h3 style="font-family: 'Orbitron', sans-serif; color: #fff; margin-bottom: 0.5rem;">No Active Parking Locations Available</h3>
+    <p style="color: var(--text-muted);">Please check back later or contact facility management.</p>
+</div>
+{% endfor %}
+{% endblock %}

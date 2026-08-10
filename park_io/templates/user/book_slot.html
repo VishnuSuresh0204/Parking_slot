@@ -1,0 +1,75 @@
+{% extends 'user/base_user.html' %}
+
+{% block title %}Book Parking Slot #{{ slot.slot_number }} | PARK.IO{% endblock %}
+
+{% block content %}
+<div style="max-width: 550px; margin: 0 auto;">
+    <div class="cyber-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(0, 243, 255, 0.15); border: 1px solid var(--neon-cyan); display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--neon-cyan); margin-bottom: 1rem;">
+                <i class="fa-solid fa-bookmark"></i>
+            </div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem; margin-bottom: 0.3rem;">Confirm Reservation</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+                Facility: <strong style="color: #fff;">{{ slot.parking_area.area_name }}</strong> | Slot: <strong style="color: var(--neon-cyan);">#{{ slot.slot_number }}</strong>
+            </p>
+        </div>
+
+        <div style="background: rgba(0, 243, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.25); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); font-family: 'Orbitron', sans-serif;">HOURLY RATE</span>
+                <div style="font-family: 'Orbitron', sans-serif; font-size: 1.4rem; color: var(--neon-cyan); font-weight: 700;">${{ slot.price_per_hour }}/hr</div>
+            </div>
+            <div>
+                <span class="badge badge-info">{{ slot.slot_type|upper }}</span>
+            </div>
+        </div>
+
+        <form action="{% url 'book_slot' %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="slot_id" value="{{ slot.id }}">
+
+            <div class="form-group">
+                <label class="form-label">Select Your Vehicle *</label>
+                <select name="vehicle_id" class="form-select" required>
+                    {% for v in vehicles %}
+                    <option value="{{ v.id }}">{{ v.vehicle_number }} ({{ v.vehicle_type }})</option>
+                    {% empty %}
+                    <option value="">No vehicles found! Please add a vehicle first.</option>
+                    {% endfor %}
+                </select>
+                {% if not vehicles %}
+                <div style="margin-top: 0.5rem;">
+                    <a href="{% url 'add_vehicle' %}" style="color: var(--neon-cyan); font-size: 0.85rem; font-weight: 600;">+ Click here to add a vehicle first</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;" class="form-group">
+                <div>
+                    <label class="form-label">Booking Date *</label>
+                    <input type="date" name="booking_date" class="form-input" required>
+                </div>
+                <div>
+                    <label class="form-label">Start Time *</label>
+                    <input type="time" name="start_time" class="form-input" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-action-primary" style="width: 100%; justify-content: center; padding: 0.85rem; margin-top: 1rem;" {% if not vehicles %}disabled style="opacity: 0.5; cursor: not-allowed;"{% endif %}>
+                <i class="fa-solid fa-circle-check"></i> Lock Reservation & Confirm
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Set default date to today
+    document.addEventListener("DOMContentLoaded", function() {
+        const dateInput = document.querySelector('input[type="date"]');
+        if(dateInput && !dateInput.value) {
+            dateInput.value = new Date().toISOString().split('T')[0];
+        }
+    });
+</script>
+{% endblock %}

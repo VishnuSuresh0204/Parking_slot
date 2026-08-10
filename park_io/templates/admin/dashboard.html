@@ -1,0 +1,63 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Admin Overview Dashboard | PARK.IO{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="font-family: 'Orbitron', sans-serif; font-size: 2rem; color: #fff; margin-bottom: 0.5rem;">
+        <i class="fa-solid fa-chart-pie" style="color: var(--neon-cyan);"></i> System Telemetry & Metrics
+    </h1>
+    <p style="color: var(--text-muted);">Real-time monitoring across all parking facilities, users, and transactions</p>
+</div>
+
+<!-- Metrics Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+    <div class="cyber-card" style="padding: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+            <span style="color: var(--text-muted); font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">TOTAL DRIVERS</span>
+            <i class="fa-solid fa-users" style="color: var(--neon-cyan); font-size: 1.4rem;"></i>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; color: #fff;">{{ total_users }}</div>
+    </div>
+
+    <div class="cyber-card" style="padding: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+            <span style="color: var(--text-muted); font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">SLOT OWNERS</span>
+            <i class="fa-solid fa-user-shield" style="color: var(--neon-purple); font-size: 1.4rem;"></i>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; color: #fff;">{{ total_owners }}</div>
+    </div>
+
+    <div class="cyber-card" style="padding: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+            <span style="color: var(--text-muted); font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">PARKING AREAS</span>
+            <i class="fa-solid fa-layer-group" style="color: var(--neon-emerald); font-size: 1.4rem;"></i>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; color: #fff;">{{ total_areas }}</div>
+    </div>
+
+    <div class="cyber-card" style="padding: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+            <span style="color: var(--text-muted); font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">TOTAL SLOTS</span>
+            <i class="fa-solid fa-square-parking" style="color: var(--neon-amber); font-size: 1.4rem;"></i>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 700; color: #fff;">{{ total_slots }}</div>
+    </div>
+</div>
+
+<!-- Occupancy Progress Bar -->
+<div class="cyber-card" style="margin-bottom: 2.5rem;">
+    <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: #fff; margin-bottom: 1rem;">
+        <i class="fa-solid fa-gauge-high" style="color: var(--neon-cyan);"></i> Network Occupancy Rate: <span style="color: var(--neon-cyan);">{{ occupancy_percentage }}%</span>
+    </h3>
+    <div style="width: 100%; height: 16px; background: rgba(255, 255, 255, 0.08); border-radius: 8px; overflow: hidden; position: relative;">
+        <div style="height: 100%; width: {{ occupancy_percentage }}%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-rose)); border-radius: 8px; transition: width 1s ease;"></div>
+    </div>
+    <div style="display: flex; gap: 2rem; margin-top: 1rem; font-size: 0.9rem;">
+        <div><span class="badge badge-danger"><i class="fa-solid fa-car"></i> Occupied: {{ occupied_slots }}</span></div>
+        <div><span class="badge badge-success"><i class="fa-solid fa-square-check"></i> Available: {{ available_slots }}</span></div>
+        <div><span class="badge badge-info"><i class="fa-solid fa-receipt"></i> Bookings: {{ total_bookings }}</span></div>
+        <div><span class="badge badge-purple"><i class="fa-solid fa-clock-rotate-left"></i> Sessions: {{ total_records }}</span></div>
+    </div>
+</div>
+{% endblock %}

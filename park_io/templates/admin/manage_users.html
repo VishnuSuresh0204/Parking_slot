@@ -1,0 +1,68 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Manage Drivers | PARK.IO Admin{% endblock %}
+
+{% block content %}
+<div class="cyber-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;"><i class="fa-solid fa-users" style="color: var(--neon-cyan);"></i> Driver User Accounts</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">View and toggle driver access permissions</p>
+        </div>
+        <span class="badge badge-info"><i class="fa-solid fa-user-check"></i> {{ users|length }} Drivers Registered</span>
+    </div>
+
+    <div class="cyber-table-container">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Driver Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Account Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan);">#{{ u.id }}</td>
+                    <td style="font-weight: 600;">{{ u.name }}</td>
+                    <td>{{ u.loginid.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.phone }}</td>
+                    <td>
+                        {% if u.loginid.is_active %}
+                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> Active</span>
+                        {% else %}
+                        <span class="badge badge-danger"><i class="fa-solid fa-ban"></i> Blocked</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form action="{% url 'toggle_user' %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                            {% if u.loginid.is_active %}
+                            <button type="submit" class="btn-logout" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">
+                                <i class="fa-solid fa-ban"></i> Block User
+                            </button>
+                            {% else %}
+                            <button type="submit" class="btn-logout" style="background: rgba(0, 255, 136, 0.15); color: #88ffc7; border-color: var(--neon-emerald); padding: 0.35rem 0.8rem; font-size: 0.8rem;">
+                                <i class="fa-solid fa-check"></i> Activate
+                            </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No driver users registered yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'owner/base_owner.html' %}
+
+{% block title %}Manage Slots - {{ area.area_name }} | PARK.IO Partner{% endblock %}
+
+{% block content %}
+<div class="cyber-card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;">
+                <i class="fa-solid fa-sliders" style="color: var(--neon-purple);"></i> Slot Grid Control: {{ area.area_name }}
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Override sensor telemetry, update slot availability, or set maintenance state</p>
+        </div>
+        <a href="{% url 'add_parking_slot' %}?area_id={{ area.id }}" class="btn-action-primary"><i class="fa-solid fa-plus"></i> Add New Slot</a>
+    </div>
+</div>
+
+<!-- Slots Interactive Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+    {% for slot in slots %}
+    <div style="background: rgba(8, 15, 27, 0.85); border: 1px solid 
+        {% if slot.status == 'available' %}var(--neon-emerald)
+        {% elif slot.status == 'occupied' %}var(--neon-rose)
+        {% elif slot.status == 'reserved' %}var(--neon-amber)
+        {% else %}var(--neon-purple){% endif %}; border-radius: 12px; padding: 1.5rem;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1.4rem; color: #fff;">Slot {{ slot.slot_number }}</h3>
+            {% if slot.status == 'available' %}
+            <span class="badge badge-success">Available</span>
+            {% elif slot.status == 'occupied' %}
+            <span class="badge badge-danger">Occupied</span>
+            {% elif slot.status == 'reserved' %}
+            <span class="badge badge-warning">Reserved</span>
+            {% else %}
+            <span class="badge badge-purple">{{ slot.status|title }}</span>
+            {% endif %}
+        </div>
+
+        <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+            <p><strong>Rate:</strong> <span style="color: var(--neon-cyan); font-family: 'Orbitron', sans-serif;">${{ slot.price_per_hour }}/hr</span></p>
+            <p><strong>Type:</strong> {{ slot.slot_type|upper }}</p>
+            {% if slot.sensor_id %}
+            <p style="font-size: 0.8rem; font-family: 'Orbitron', sans-serif; color: var(--text-muted);"><i class="fa-solid fa-microchip"></i> {{ slot.sensor_id }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Quick Status Control Form -->
+        <form action="{% url 'update_slot_status' %}" method="post" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem;">
+            {% csrf_token %}
+            <input type="hidden" name="slot_id" value="{{ slot.id }}">
+            <label style="display: block; font-size: 0.8rem; color: var(--neon-purple); font-weight: 600; margin-bottom: 0.4rem;">Override Status:</label>
+            <div style="display: flex; gap: 0.5rem;">
+                <select name="status" class="form-select" style="padding: 0.4rem; font-size: 0.85rem; flex: 1;">
+                    <option value="available" {% if slot.status == 'available' %}selected{% endif %}>Available</option>
+                    <option value="occupied" {% if slot.status == 'occupied' %}selected{% endif %}>Occupied</option>
+                    <option value="reserved" {% if slot.status == 'reserved' %}selected{% endif %}>Reserved</option>
+                    <option value="maintenance" {% if slot.status == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                </select>
+                <button type="submit" class="btn-action-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                    <i class="fa-solid fa-check"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+    {% empty %}
+    <div class="cyber-card" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+        <i class="fa-solid fa-square-parking" style="font-size: 3rem; color: var(--neon-purple); margin-bottom: 1rem;"></i>
+        <h3 style="font-family: 'Orbitron', sans-serif; color: #fff;">No Parking Slots Added Yet</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Create slot units for drivers to reserve</p>
+        <a href="{% url 'add_parking_slot' %}?area_id={{ area.id }}" class="btn-action-primary"><i class="fa-solid fa-plus"></i> Add First Slot</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

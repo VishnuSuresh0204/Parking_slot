@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Park.IO | Next-Gen Autonomous Parking{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: rgba(13, 22, 41, 0.75);
+            --card-border: rgba(0, 243, 255, 0.25);
+            --neon-cyan: #00f3ff;
+            --neon-purple: #9d4edf;
+            --neon-emerald: #00ff88;
+            --neon-rose: #ff007f;
+            --neon-amber: #ffaa00;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(7, 11, 20, 0.92), rgba(15, 23, 42, 0.95)), 
+                        url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=2000&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Navbar */
+        .cyber-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(11, 18, 33, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 243, 255, 0.15);
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .brand-logo i {
+            color: var(--neon-cyan);
+            filter: drop-shadow(0 0 10px var(--neon-cyan));
+            animation: pulse 2s infinite alternate;
+        }
+
+        .brand-logo span {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover {
+            color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.08);
+            border-color: rgba(0, 243, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        .btn-cyber-primary {
+            background: linear-gradient(135deg, #00f3ff, #7928ca);
+            color: #fff;
+            padding: 0.55rem 1.3rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cyber-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.7);
+            transform: translateY(-2px) scale(1.02);
+            color: #fff;
+        }
+
+        .btn-cyber-outline {
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            padding: 0.55rem 1.3rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .btn-cyber-outline:hover {
+            background: rgba(0, 243, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        /* Container & Alerts */
+        .main-container {
+            flex: 1;
+            padding: 2.5rem 2rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .alert-messages {
+            margin-bottom: 2rem;
+        }
+
+        .alert-box {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            backdrop-filter: blur(12px);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 500;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 136, 0.15);
+            border: 1px solid var(--neon-emerald);
+            color: #88ffc7;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        .alert-error, .alert-danger {
+            background: rgba(255, 0, 127, 0.15);
+            border: 1px solid var(--neon-rose);
+            color: #ff99ca;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.2);
+        }
+
+        .alert-warning {
+            background: rgba(255, 170, 0, 0.15);
+            border: 1px solid var(--neon-amber);
+            color: #ffe099;
+            box-shadow: 0 0 15px rgba(255, 170, 0, 0.2);
+        }
+
+        /* Footer */
+        .cyber-footer {
+            background: rgba(7, 11, 20, 0.95);
+            border-top: 1px solid rgba(0, 243, 255, 0.2);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        .cyber-footer span {
+            color: var(--neon-cyan);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.15); opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top Nav Bar -->
+    <nav class="cyber-navbar">
+        <a href="{% url 'index' %}" class="brand-logo">
+            <i class="fa-solid fa-square-parking"></i>
+            PARK.<span>IO</span>
+        </a>
+
+        <ul class="nav-menu">
+            <li><a href="{% url 'index' %}" class="nav-link"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li><a href="{% url 'login' %}" class="nav-link"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+            <li><a href="{% url 'register_user' %}" class="nav-link"><i class="fa-solid fa-user-plus"></i> User Register</a></li>
+            <li><a href="{% url 'register_slot_owner' %}" class="btn-cyber-primary"><i class="fa-solid fa-building-user"></i> Partner Registration</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-container">
+        {% if messages %}
+        <div class="alert-messages">
+            {% for message in messages %}
+            <div class="alert-box alert-{{ message.tags }}">
+                <span><i class="fa-solid fa-circle-info"></i> {{ message }}</span>
+                <i class="fa-solid fa-xmark" onclick="this.parentElement.remove()" style="cursor: pointer;"></i>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="cyber-footer">
+        <p>&copy; 2026 <span>PARK.IO</span> Autonomous Smart Parking Infrastructure. All rights reserved.</p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

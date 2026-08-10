@@ -1,0 +1,61 @@
+{% extends 'base_public.html' %}
+
+{% block title %}Driver Registration | PARK.IO{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <div class="cyber-card" style="padding: 2.5rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(0, 255, 136, 0.15); border: 1px solid var(--neon-emerald); display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--neon-emerald); margin-bottom: 1rem;">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h2 style="font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: #fff; margin-bottom: 0.4rem;">Driver Registration</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Create your driver account to search and reserve parking slots instantly</p>
+        </div>
+
+        <form action="{% url 'register_user' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.2rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.4rem; color: var(--neon-cyan); font-weight: 600; font-size: 0.85rem;">Username</label>
+                    <input type="text" name="username" required placeholder="Choose username" style="width: 100%; padding: 0.8rem 1rem; background: rgba(7, 13, 26, 0.8); border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 8px; color: #fff; outline: none;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.4rem; color: var(--neon-cyan); font-weight: 600; font-size: 0.85rem;">Password</label>
+                    <input type="password" name="password" required placeholder="Create password" style="width: 100%; padding: 0.8rem 1rem; background: rgba(7, 13, 26, 0.8); border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 8px; color: #fff; outline: none;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--neon-cyan); font-weight: 600; font-size: 0.85rem;">Full Name</label>
+                <input type="text" name="name" required placeholder="Your full name" style="width: 100%; padding: 0.8rem 1rem; background: rgba(7, 13, 26, 0.8); border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 8px; color: #fff; outline: none;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.2rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.4rem; color: var(--neon-cyan); font-weight: 600; font-size: 0.85rem;">Email Address</label>
+                    <input type="email" name="email" required placeholder="user@example.com" style="width: 100%; padding: 0.8rem 1rem; background: rgba(7, 13, 26, 0.8); border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 8px; color: #fff; outline: none;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.4rem; color: var(--neon-cyan); font-weight: 600; font-size: 0.85rem;">Phone Number</label>
+                    <input type="text" name="phone" required placeholder="+1 234 567 890" style="width: 100%; padding: 0.8rem 1rem; background: rgba(7, 13, 26, 0.8); border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 8px; color: #fff; outline: none;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--neon-cyan); font-weight: 600; font-size: 0.85rem;">Residential Address</label>
+                <textarea name="address" rows="3" required placeholder="Enter full address" style="width: 100%; padding: 0.8rem 1rem; background: rgba(7, 13, 26, 0.8); border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 8px; color: #fff; outline: none;"></textarea>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--neon-cyan); font-weight: 600; font-size: 0.85rem;">Profile Picture (Optional)</label>
+                <input type="file" name="profile_pic" accept="image/*" style="width: 100%; padding: 0.6rem; background: rgba(7, 13, 26, 0.8); border: 1px dashed rgba(0, 243, 255, 0.3); border-radius: 8px; color: #fff;">
+            </div>
+
+            <button type="submit" class="btn-cyber-primary" style="width: 100%; justify-content: center; padding: 0.9rem; font-size: 1rem;">
+                <i class="fa-solid fa-user-check"></i> Complete Driver Registration
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'user/base_user.html' %}
+
+{% block title %}Add Vehicle | PARK.IO Driver{% endblock %}
+
+{% block content %}
+<div style="max-width: 550px; margin: 0 auto;">
+    <div class="cyber-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(0, 243, 255, 0.15); border: 1px solid var(--neon-cyan); display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--neon-cyan); margin-bottom: 1rem;">
+                <i class="fa-solid fa-car-side"></i>
+            </div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem; margin-bottom: 0.3rem;">Register Vehicle</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Add your vehicle plate details for seamless automated slot booking</p>
+        </div>
+
+        <form action="{% url 'add_vehicle' %}" method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Vehicle License Plate Number *</label>
+                <input type="text" name="vehicle_number" placeholder="e.g. KA-01-AB-1234" class="form-input" required style="font-family: 'Orbitron', sans-serif; letter-spacing: 1.5px; text-transform: uppercase;">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Vehicle Category *</label>
+                <select name="vehicle_type" class="form-select" required>
+                    <option value="car">Car / SUV</option>
+                    <option value="bike">Motorcycle / Two-Wheeler</option>
+                    <option value="ev">Electric Vehicle (EV)</option>
+                    <option value="truck">Van / Commercial</option>
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;" class="form-group">
+                <div>
+                    <label class="form-label">Vehicle Model</label>
+                    <input type="text" name="vehicle_model" placeholder="e.g. Tesla Model 3 / Civic" class="form-input">
+                </div>
+                <div>
+                    <label class="form-label">Color</label>
+                    <input type="text" name="vehicle_color" placeholder="e.g. Midnight Blue" class="form-input">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-action-primary" style="width: 100%; justify-content: center; padding: 0.85rem; margin-top: 1rem;">
+                <i class="fa-solid fa-plus-circle"></i> Register Vehicle to Fleet
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'user/base_user.html' %}
+
+{% block title %}Leave Feedback for {{ area.area_name }} | PARK.IO{% endblock %}
+
+{% block content %}
+<div style="max-width: 550px; margin: 0 auto;">
+    <div class="cyber-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 170, 0, 0.15); border: 1px solid var(--neon-amber); display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--neon-amber); margin-bottom: 1rem;">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem; margin-bottom: 0.3rem;">Facility Review</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Rate your experience at <strong style="color: #fff;">{{ area.area_name }}</strong></p>
+        </div>
+
+        <form action="{% url 'submit_feedback' %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="area_id" value="{{ area.id }}">
+
+            <div class="form-group">
+                <label class="form-label">Rating (1 to 5 Stars) *</label>
+                <select name="rating" class="form-select" required style="font-size: 1rem; color: var(--neon-amber);">
+                    <option value="5">⭐⭐⭐⭐⭐ 5 Stars - Exceptional Facility</option>
+                    <option value="4">⭐⭐⭐⭐ 4 Stars - Very Good</option>
+                    <option value="3">⭐⭐⭐ 3 Stars - Average</option>
+                    <option value="2">⭐⭐ 2 Stars - Below Expectations</option>
+                    <option value="1">⭐ 1 Star - Poor Experience</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Your Review / Message *</label>
+                <textarea name="message" rows="4" class="form-textarea" required placeholder="Share your experience regarding cleanliness, lighting, sensor accuracy, security..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-action-primary" style="width: 100%; justify-content: center; padding: 0.85rem; margin-top: 1rem; background: linear-gradient(135deg, var(--neon-amber), var(--neon-cyan)); color: #000;">
+                <i class="fa-solid fa-paper-plane"></i> Submit Facility Review
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

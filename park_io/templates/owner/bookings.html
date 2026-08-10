@@ -1,0 +1,60 @@
+{% extends 'owner/base_owner.html' %}
+
+{% block title %}Facility Customer Bookings | PARK.IO Partner{% endblock %}
+
+{% block content %}
+<div class="cyber-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;">
+                <i class="fa-solid fa-receipt" style="color: var(--neon-purple);"></i> Customer Reservation Telemetry
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Bookings recorded for your parking facility locations</p>
+        </div>
+        <span class="badge badge-purple"><i class="fa-solid fa-ticket"></i> {{ bookings|length }} Bookings</span>
+    </div>
+
+    <div class="cyber-table-container">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Facility Location</th>
+                    <th>Slot #</th>
+                    <th>Customer Name</th>
+                    <th>Vehicle Plate</th>
+                    <th>Reservation Date & Start Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td style="font-family: 'Orbitron', sans-serif; color: var(--neon-purple);">#BK-{{ b.id }}</td>
+                    <td style="font-weight: 600; color: #fff;">{{ b.parking_slot.parking_area.area_name }}</td>
+                    <td><span class="badge badge-info">Slot {{ b.parking_slot.slot_number }}</span></td>
+                    <td>{{ b.user.name }}</td>
+                    <td><span class="badge badge-purple">{{ b.vehicle.vehicle_number }}</span></td>
+                    <td>{{ b.booking_date }} at {{ b.start_time }}</td>
+                    <td>
+                        {% if b.booking_status == 'booked' %}
+                        <span class="badge badge-warning"><i class="fa-solid fa-bookmark"></i> Reserved</span>
+                        {% elif b.booking_status == 'active' %}
+                        <span class="badge badge-danger"><i class="fa-solid fa-car"></i> Occupied</span>
+                        {% elif b.booking_status == 'completed' %}
+                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> Completed</span>
+                        {% else %}
+                        <span class="badge badge-info">{{ b.booking_status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No customer bookings found for your facility locations.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

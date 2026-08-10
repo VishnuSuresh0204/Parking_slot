@@ -1,0 +1,55 @@
+{% extends 'owner/base_owner.html' %}
+
+{% block title %}Manage Parking Areas | PARK.IO Partner{% endblock %}
+
+{% block content %}
+<div class="cyber-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;">
+                <i class="fa-solid fa-square-parking" style="color: var(--neon-purple);"></i> My Parking Facilities
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Overview of your registered locations and slot configuration</p>
+        </div>
+        <a href="{% url 'add_parking_area' %}" class="btn-action-primary"><i class="fa-solid fa-plus"></i> Add New Facility Area</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        {% for area in areas %}
+        <div style="background: rgba(8, 15, 27, 0.85); border: 1px solid rgba(157, 78, 223, 0.35); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+                    <span class="badge badge-purple"><i class="fa-solid fa-building"></i> Facility #{{ area.id }}</span>
+                    <span class="badge badge-info"><i class="fa-solid fa-list-ol"></i> {{ area.slot_count }} Slots</span>
+                </div>
+                <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1.4rem; color: #fff; margin-bottom: 0.5rem;">
+                    {{ area.area_name }}
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.8rem;">
+                    <i class="fa-solid fa-location-dot"></i> {{ area.address }}
+                </p>
+                {% if area.description %}
+                <p style="background: rgba(0,0,0,0.3); padding: 0.8rem; border-radius: 8px; font-size: 0.85rem; color: var(--text-main); margin-bottom: 1rem;">
+                    {{ area.description }}
+                </p>
+                {% endif %}
+            </div>
+
+            <div style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem; display: flex; gap: 0.8rem;">
+                <a href="{% url 'add_parking_slot' %}?area_id={{ area.id }}" class="btn-action-primary" style="flex: 1; justify-content: center; font-size: 0.85rem; padding: 0.55rem;">
+                    <i class="fa-solid fa-plus-circle"></i> Add Slot
+                </a>
+                <a href="{% url 'manage_slots' %}?area_id={{ area.id }}" class="btn-logout" style="flex: 1; justify-content: center; font-size: 0.85rem; padding: 0.55rem; background: rgba(0, 243, 255, 0.12); color: var(--neon-cyan); border-color: var(--neon-cyan);">
+                    <i class="fa-solid fa-sliders"></i> Manage Grid
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 3rem;">
+            <i class="fa-solid fa-building-circle-exclamation" style="font-size: 3rem; color: var(--neon-purple); margin-bottom: 1rem;"></i>
+            <p>No parking facilities registered yet. <a href="{% url 'add_parking_area' %}" style="color: var(--neon-purple); font-weight: 600;">Create your first area now!</a></p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}User Support Complaints | PARK.IO Admin{% endblock %}
+
+{% block content %}
+<div class="cyber-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;"><i class="fa-solid fa-triangle-exclamation" style="color: var(--neon-rose);"></i> User Support Tickets</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Review and send responses to customer feedback and issue reports</p>
+        </div>
+        <span class="badge badge-danger"><i class="fa-solid fa-headset"></i> {{ complaints|length }} Support Tickets</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem;">
+        {% for c in complaints %}
+        <div style="background: rgba(7, 13, 26, 0.8); border: 1px solid rgba(255, 0, 127, 0.25); border-radius: 12px; padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
+                <div>
+                    <h4 style="color: #fff; font-size: 1.1rem; margin-bottom: 0.3rem;">{{ c.subject }}</h4>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">
+                        By: <strong style="color: var(--neon-cyan);">{{ c.user.name }}</strong> 
+                        {% if c.parking_area %} | Facility: <strong>{{ c.parking_area.area_name }}</strong>{% endif %}
+                        | Date: {{ c.created_at|date:"M d, Y H:i" }}
+                    </span>
+                </div>
+                {% if c.status == 'replied' %}
+                <span class="badge badge-success"><i class="fa-solid fa-reply"></i> Replied</span>
+                {% else %}
+                <span class="badge badge-warning"><i class="fa-solid fa-clock"></i> Pending Response</span>
+                {% endif %}
+            </div>
+
+            <p style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; border-left: 3px solid var(--neon-rose); color: var(--text-main); margin-bottom: 1.2rem; font-size: 0.95rem;">
+                {{ c.message }}
+            </p>
+
+            {% if c.reply %}
+            <div style="background: rgba(0, 243, 255, 0.08); padding: 1rem; border-radius: 8px; border-left: 3px solid var(--neon-cyan); color: #88f3ff; margin-bottom: 1rem; font-size: 0.95rem;">
+                <strong><i class="fa-solid fa-headset"></i> Admin Response:</strong><br>{{ c.reply }}
+            </div>
+            {% else %}
+            <form action="{% url 'admin_complaints' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="complaint_id" value="{{ c.id }}">
+                <div style="display: flex; gap: 0.8rem;">
+                    <input type="text" name="reply" required placeholder="Type admin resolution or reply message..." class="form-input" style="flex: 1; padding: 0.65rem 1rem; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,243,255,0.3); border-radius: 8px; color: #fff;">
+                    <button type="submit" class="btn-logout" style="background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)); color: #fff; border: none; padding: 0.65rem 1.2rem;">
+                        <i class="fa-solid fa-paper-plane"></i> Send Reply
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div style="text-align: center; color: var(--text-muted); padding: 3rem;">
+            <i class="fa-solid fa-circle-check" style="font-size: 2.5rem; color: var(--neon-emerald); margin-bottom: 0.8rem;"></i>
+            <p>No support complaints or tickets submitted!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

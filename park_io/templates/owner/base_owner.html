@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Slot Owner Console | PARK.IO{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #070e17;
+            --card-bg: rgba(14, 26, 43, 0.85);
+            --card-border: rgba(157, 78, 223, 0.3);
+            --neon-cyan: #00f3ff;
+            --neon-purple: #9d4edf;
+            --neon-emerald: #00ff88;
+            --neon-rose: #ff007f;
+            --neon-amber: #ffaa00;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(7, 14, 23, 0.92), rgba(18, 30, 49, 0.95)), 
+                        url('https://images.unsplash.com/photo-1506521781263-d8422e82f27a?q=80&w=2000&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Navbar */
+        .owner-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(12, 20, 36, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(157, 78, 223, 0.3);
+            box-shadow: 0 4px 30px rgba(157, 78, 223, 0.2);
+            padding: 0.8rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .brand-logo i {
+            color: var(--neon-purple);
+            filter: drop-shadow(0 0 10px var(--neon-purple));
+        }
+
+        .brand-logo span {
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--neon-purple);
+            background: rgba(157, 78, 223, 0.12);
+            border-color: rgba(157, 78, 223, 0.4);
+            box-shadow: 0 0 15px rgba(157, 78, 223, 0.2);
+        }
+
+        .btn-action-primary {
+            background: linear-gradient(135deg, #9d4edf, #00f3ff);
+            color: #fff;
+            padding: 0.5rem 1.1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 0 20px rgba(157, 78, 223, 0.4);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-action-primary:hover {
+            box-shadow: 0 0 30px rgba(157, 78, 223, 0.7);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        .btn-logout {
+            background: rgba(255, 0, 127, 0.15);
+            color: #ff99ca;
+            border: 1px solid var(--neon-rose);
+            padding: 0.45rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-logout:hover {
+            background: var(--neon-rose);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5);
+        }
+
+        /* Main Container & Cards */
+        .main-container {
+            flex: 1;
+            padding: 2.5rem 2rem;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .alert-messages {
+            margin-bottom: 2rem;
+        }
+
+        .alert-box {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            backdrop-filter: blur(12px);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 500;
+        }
+
+        .alert-success { background: rgba(0, 255, 136, 0.15); border: 1px solid var(--neon-emerald); color: #88ffc7; }
+        .alert-error, .alert-danger { background: rgba(255, 0, 127, 0.15); border: 1px solid var(--neon-rose); color: #ff99ca; }
+        .alert-warning { background: rgba(255, 170, 0, 0.15); border: 1px solid var(--neon-amber); color: #ffe099; }
+
+        .cyber-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan));
+        }
+
+        .cyber-table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(157, 78, 223, 0.25);
+            margin-top: 1.5rem;
+        }
+
+        .cyber-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .cyber-table th {
+            background: rgba(157, 78, 223, 0.12);
+            color: var(--neon-purple);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid rgba(157, 78, 223, 0.25);
+            text-transform: uppercase;
+        }
+
+        .cyber-table td {
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.95rem;
+        }
+
+        .cyber-table tr:hover {
+            background: rgba(157, 78, 223, 0.05);
+        }
+
+        .badge {
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .badge-success { background: rgba(0, 255, 136, 0.2); color: var(--neon-emerald); border: 1px solid var(--neon-emerald); }
+        .badge-warning { background: rgba(255, 170, 0, 0.2); color: var(--neon-amber); border: 1px solid var(--neon-amber); }
+        .badge-danger { background: rgba(255, 0, 127, 0.2); color: var(--neon-rose); border: 1px solid var(--neon-rose); }
+        .badge-info { background: rgba(0, 243, 255, 0.2); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
+        .badge-purple { background: rgba(157, 78, 223, 0.2); color: var(--neon-purple); border: 1px solid var(--neon-purple); }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--neon-purple);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.85rem 1.2rem;
+            background: rgba(8, 15, 27, 0.85);
+            border: 1px solid rgba(157, 78, 223, 0.35);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 15px rgba(157, 78, 223, 0.35);
+            background: rgba(8, 15, 27, 0.95);
+        }
+
+        .form-select option {
+            background: #0d1627;
+            color: #fff;
+        }
+
+        /* Footer */
+        .cyber-footer {
+            background: rgba(7, 14, 23, 0.95);
+            border-top: 1px solid rgba(157, 78, 223, 0.2);
+            padding: 1.2rem 2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top Nav Bar -->
+    <nav class="owner-navbar">
+        <a href="{% url 'owner_dashboard' %}" class="brand-logo">
+            <i class="fa-solid fa-warehouse"></i>
+            PARK.<span>PARTNER</span>
+        </a>
+
+        <ul class="nav-menu">
+            <li><a href="{% url 'owner_dashboard' %}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'manage_parking_areas' %}" class="nav-link"><i class="fa-solid fa-square-parking"></i> Parking Areas</a></li>
+            <li><a href="{% url 'add_parking_area' %}" class="btn-action-primary"><i class="fa-solid fa-plus-circle"></i> Add Area</a></li>
+            <li><a href="{% url 'owner_bookings' %}" class="nav-link"><i class="fa-solid fa-receipt"></i> Bookings</a></li>
+            <li><a href="{% url 'owner_parking_records' %}" class="nav-link"><i class="fa-solid fa-clipboard-list"></i> Records</a></li>
+            <li><a href="{% url 'parking_analytics' %}" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Analytics</a></li>
+            <li><a href="{% url 'owner_profile' %}" class="nav-link"><i class="fa-solid fa-id-card"></i> Profile</a></li>
+            <li><a href="{% url 'logout' %}" class="btn-logout"><i class="fa-solid fa-power-off"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-container">
+        {% if messages %}
+        <div class="alert-messages">
+            {% for message in messages %}
+            <div class="alert-box alert-{{ message.tags }}">
+                <span><i class="fa-solid fa-circle-info"></i> {{ message }}</span>
+                <i class="fa-solid fa-xmark" onclick="this.parentElement.remove()" style="cursor: pointer;"></i>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="cyber-footer">
+        <p>&copy; 2026 PARK.IO Facility Partner Platform. IoT Sensor Network Active.</p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

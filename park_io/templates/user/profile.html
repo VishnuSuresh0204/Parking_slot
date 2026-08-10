@@ -1,0 +1,56 @@
+{% extends 'user/base_user.html' %}
+
+{% block title %}My Driver Profile | PARK.IO{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 0 auto;">
+    <div class="cyber-card">
+        <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; border-bottom: 1px solid rgba(0, 243, 255, 0.2); padding-bottom: 1.5rem;">
+            {% if profile.profile_pic %}
+            <img src="{{ profile.profile_pic.url }}" alt="Profile" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--neon-cyan); box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);">
+            {% else %}
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(0, 243, 255, 0.15); border: 2px solid var(--neon-cyan); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--neon-cyan);">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            {% endif %}
+            <div>
+                <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem; margin-bottom: 0.3rem;">{{ profile.name }}</h2>
+                <span style="color: var(--neon-cyan); font-size: 0.9rem;"><i class="fa-solid fa-id-badge"></i> Registered Driver</span>
+            </div>
+        </div>
+
+        <form action="{% url 'user_profile' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" value="{{ profile.name }}" class="form-input" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;" class="form-group">
+                <div>
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" value="{{ profile.email }}" class="form-input" required>
+                </div>
+                <div>
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" name="phone" value="{{ profile.phone }}" class="form-input" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Address</label>
+                <textarea name="address" rows="3" class="form-textarea" required>{{ profile.address }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Update Profile Picture</label>
+                <input type="file" name="profile_pic" accept="image/*" class="form-input">
+            </div>
+
+            <button type="submit" class="btn-action-primary" style="width: 100%; justify-content: center; padding: 0.85rem; margin-top: 1rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

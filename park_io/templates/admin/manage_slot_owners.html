@@ -1,0 +1,77 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Manage Slot Owners | PARK.IO Admin{% endblock %}
+
+{% block content %}
+<div class="cyber-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.6rem;"><i class="fa-solid fa-user-shield" style="color: var(--neon-purple);"></i> Parking Facility Partners</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Review partner applications and manage slot owner statuses</p>
+        </div>
+        <span class="badge badge-purple"><i class="fa-solid fa-building"></i> {{ owners|length }} Owners Registered</span>
+    </div>
+
+    <div class="cyber-table-container">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Partner / Facility</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Approval Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in owners %}
+                <tr>
+                    <td style="font-family: 'Orbitron', sans-serif; color: var(--neon-purple);">#{{ o.id }}</td>
+                    <td style="font-weight: 600;">{{ o.name }}</td>
+                    <td>{{ o.email }}</td>
+                    <td>{{ o.phone }}</td>
+                    <td>{{ o.address }}</td>
+                    <td>
+                        {% if o.status == 'approved' %}
+                        <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Approved</span>
+                        {% elif o.status == 'pending' %}
+                        <span class="badge badge-warning"><i class="fa-solid fa-clock"></i> Pending Approval</span>
+                        {% else %}
+                        <span class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Blocked</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            {% if o.status != 'approved' %}
+                            <form action="{% url 'approve_slot_owner' %}" method="post" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="owner_id" value="{{ o.id }}">
+                                <button type="submit" class="btn-logout" style="background: rgba(0, 255, 136, 0.15); color: #88ffc7; border-color: var(--neon-emerald); padding: 0.35rem 0.8rem; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-check"></i> Approve
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if o.status != 'blocked' %}
+                            <form action="{% url 'block_slot_owner' %}" method="post" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="owner_id" value="{{ o.id }}">
+                                <button type="submit" class="btn-logout" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-ban"></i> Block
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No facility owners registered yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
